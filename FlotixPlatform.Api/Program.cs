@@ -18,6 +18,11 @@ var tokenSecret = Environment.GetEnvironmentVariable("TOKEN_SECRET");
 if (!string.IsNullOrWhiteSpace(tokenSecret))
     Environment.SetEnvironmentVariable("TokenSettings__Secret", tokenSecret);
 
+// GOOGLE_CLIENT_ID is the audience of the ID tokens issued to the frontend by Google Identity Services.
+var googleClientId = Environment.GetEnvironmentVariable("GOOGLE_CLIENT_ID");
+if (!string.IsNullOrWhiteSpace(googleClientId))
+    Environment.SetEnvironmentVariable("Authentication__Google__ClientId", googleClientId);
+
 var builder = WebApplication.CreateBuilder(args);
 
 // ── Database (Neon PostgreSQL) ────────────────────────────────────────────────
