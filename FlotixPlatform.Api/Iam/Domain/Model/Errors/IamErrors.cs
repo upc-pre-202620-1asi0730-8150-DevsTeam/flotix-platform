@@ -16,4 +16,10 @@ public static class IamErrors
 
     public static readonly Error UserCreationFailed =
         Error.Failure("Iam.UserCreationFailed", "An error occurred while creating the user.");
+
+    public static readonly Error InvalidGoogleToken =
+        Error.Unauthorized("Iam.InvalidGoogleToken", "The Google account could not be verified.");
+
+    public static readonly Error GoogleNotConfigured =
+        Error.Failure("Iam.GoogleNotConfigured", "Google sign-in is not configured on the server.");
 }

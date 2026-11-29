@@ -1,3 +1,4 @@
+using FlotixPlatform.Api.Iam.Application.Internal.OutboundServices;
 using FlotixPlatform.Api.Iam.Domain.Model;
 using FlotixPlatform.Api.Iam.Domain.Model.Aggregates;
 using FlotixPlatform.Api.Resources.Errors;
@@ -28,6 +29,8 @@ public static class IamActionResultAssembler
             IamError.InternalServerError => StatusCodes.Status500InternalServerError,
             IamError.ExternalServiceError => StatusCodes
                 .Status503ServiceUnavailable, // Assuming 503 for external service issues
+            IamError.InvalidGoogleToken => StatusCodes.Status400BadRequest,
+            IamError.GoogleNotConfigured => StatusCodes.Status503ServiceUnavailable,
             _ => StatusCodes.Status400BadRequest // Default
         };
     }
@@ -40,6 +43,22 @@ public static class IamActionResultAssembler
         IStringLocalizer<ErrorMessages> errorLocalizer,
         ProblemDetailsFactory problemDetailsFactory,
         Func<(User user, string token), IActionResult> successAction)
+    {
+        if (result.IsSuccess) return successAction(result.Value!);
+
+        var statusCode = ToStatusCodeFromIamError((IamError)result.Error!);
+        return problemDetailsFactory.CreateProblemDetails(controller, statusCode, result.Error, result.Message);
+    }
+
+    /// <summary>
+    ///     Maps a Google sign-in result to its HTTP response.
+    /// </summary>
+    public static IActionResult ToActionResultFromGoogleSignInResult(
+        ControllerBase controller,
+        Result<(User user, string token, GoogleUserInfo googleUser)> result,
+        IStringLocalizer<ErrorMessages> errorLocalizer,
+        ProblemDetailsFactory problemDetailsFactory,
+        Func<(User user, string token, GoogleUserInfo googleUser), IActionResult> successAction)
     {
         if (result.IsSuccess) return successAction(result.Value!);
 

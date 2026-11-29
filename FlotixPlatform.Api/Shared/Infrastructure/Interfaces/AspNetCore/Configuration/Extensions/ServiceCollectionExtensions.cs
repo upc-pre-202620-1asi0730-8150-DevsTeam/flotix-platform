@@ -128,7 +128,15 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ITokenService, TokenService>();
         services.AddScoped<ProblemDetailsFactory>();
         services.Configure<TokenSettings>(configuration.GetSection("TokenSettings"));
-        
+
+        // Google Identity Services: the client id must match the frontend's VITE_GOOGLE_CLIENT_ID.
+        services.Configure<FlotixPlatform.Api.Iam.Infrastructure.Google.GoogleAuthSettings>(
+            configuration.GetSection("Authentication:Google"));
+        services.AddMemoryCache();
+        services.AddHttpClient<FlotixPlatform.Api.Iam.Infrastructure.Google.Services.GoogleTokenVerifier>();
+        services.AddScoped<IGoogleTokenVerifier,
+            FlotixPlatform.Api.Iam.Infrastructure.Google.Services.GoogleTokenVerifier>();
+
         // Demo data generated for every new account (DemoData:SeedOnSignUp, DemoData:HistoryDays)
         services.Configure<DemoDataSettings>(configuration.GetSection("DemoData"));
         services.AddScoped<IDemoDataSeeder, DemoDataSeeder>();
