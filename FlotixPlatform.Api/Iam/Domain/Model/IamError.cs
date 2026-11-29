@@ -9,5 +9,7 @@ public enum IamError
     OperationCancelled,
     DatabaseError,
     InternalServerError,
-    ExternalServiceError
+    ExternalServiceError,
+    InvalidGoogleToken,
+    GoogleNotConfigured
 }

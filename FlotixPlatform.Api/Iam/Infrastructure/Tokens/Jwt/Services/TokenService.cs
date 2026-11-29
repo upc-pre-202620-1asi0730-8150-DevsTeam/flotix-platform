@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using FlotixPlatform.Api.Iam.Application.Internal.OutboundServices;
 using FlotixPlatform.Api.Iam.Domain.Model.Aggregates;
@@ -26,6 +27,11 @@ public class TokenService(IOptions<TokenSettings> tokenSettings) : ITokenService
             "TokenSettings:Secret is not configured. Set the TOKEN_SECRET environment variable or the TokenSettings__Secret configuration key.")
         : _tokenSettings.Secret;
 
+    // HMAC-SHA256 requires a key of at least 256 bits. Deriving the key from the configured secret
+    // avoids 500 errors when a short development secret is used, while keeping the same secret for
+    // token generation and validation.
+    private byte[] KeyBytes => SHA256.HashData(Encoding.UTF8.GetBytes(Secret));
+
     /**
      * <summary>
      *     Generate token
@@ -35,7 +41,7 @@ public class TokenService(IOptions<TokenSettings> tokenSettings) : ITokenService
      */
     public string GenerateToken(User user)
     {
-        var key = Encoding.ASCII.GetBytes(Secret);
+        var key = KeyBytes;
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(new[]
@@ -68,7 +74,7 @@ public class TokenService(IOptions<TokenSettings> tokenSettings) : ITokenService
             return null;
         // Otherwise, perform validation
         var tokenHandler = new JsonWebTokenHandler();
-        var key = Encoding.ASCII.GetBytes(Secret);
+        var key = KeyBytes;
         try
         {
             var tokenValidationResult = await tokenHandler.ValidateTokenAsync(token, new TokenValidationParameters

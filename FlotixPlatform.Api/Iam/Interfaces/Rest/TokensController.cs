@@ -51,4 +51,35 @@ public class TokensController(
                     userAndToken.token))
         );
     }
+
+    /**
+     * <summary>
+     *     Sign in or register with a Google account.
+     * </summary>
+     * <param name="resource">The Google ID token issued by Google Identity Services.</param>
+     * <param name="cancellationToken">The cancellation token.</param>
+     * <returns>The authenticated user resource, including a Flotix JWT token and Google profile data.</returns>
+     */
+    [HttpPost("google")]
+    [AllowAnonymous]
+    [EndpointSummary("Sign in or register with Google")]
+    [EndpointDescription("Verifies a Google ID token, links or creates the IAM user and issues a Flotix JWT")]
+    [ProducesResponseType(typeof(GoogleAuthenticatedUserResource), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> SignInWithGoogle([FromBody] SignInWithGoogleResource resource,
+        CancellationToken cancellationToken)
+    {
+        var command = SignInWithGoogleCommandFromResourceAssembler.ToCommandFromResource(resource);
+        var result = await userCommandService.Handle(command, cancellationToken);
+
+        return IamActionResultAssembler.ToActionResultFromGoogleSignInResult(
+            this,
+            result,
+            errorLocalizer,
+            problemDetailsFactory,
+            authentication => Ok(GoogleAuthenticatedUserResourceFromEntityAssembler.ToResourceFromEntity(
+                authentication.user, authentication.token, authentication.googleUser))
+        );
+    }
 }

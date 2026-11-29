@@ -24,6 +24,12 @@
     <data name="ExternalServiceError" xml:space="preserve">
         <value>Ocurrió un error de servicio externo.</value>
     </data>
+    <data name="InvalidGoogleToken" xml:space="preserve">
+        <value>La cuenta de Google no es válida.</value>
+    </data>
+    <data name="GoogleNotConfigured" xml:space="preserve">
+        <value>El inicio de sesión con Google no está configurado.</value>
+    </data>
     <data name="ProfileNotFound" xml:space="preserve">
         <value>Perfil no encontrado.</value>
     </data>
