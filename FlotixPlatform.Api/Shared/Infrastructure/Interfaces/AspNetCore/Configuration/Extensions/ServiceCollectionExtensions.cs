@@ -161,6 +161,7 @@ public static class ServiceCollectionExtensions
         services.AddOpenApi(options =>
         {
             options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+            options.AddDocumentTransformer<ServerUrlTransformer>();
             options.AddOperationTransformer<IamBearerSecurityOperationTransformer>();
             options.AddOperationTransformer(FleetOpenApi.TransformOperationAsync);
             options.AddOperationTransformer(FuelOpenApi.TransformOperationAsync);
